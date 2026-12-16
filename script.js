@@ -30,9 +30,9 @@ async function loadProducts() {
   var data = await res.json();
   if (!Array.isArray(data)) throw new Error('Format data dari server tidak sesuai.');
   PRODUCTS = data.map(function (p) {
-    // Foto kecil (thumbnail): diambil dari kolom `thumbs` di SQL. Kalau kosong, hanya cover depan yang tampil.
-    // Format kolom thumbs: beberapa alamat gambar dipisah tanda | (contoh: https://a.jpg|https://b.jpg)
-    var extra = String(p.thumbs || '').split('|').map(function (u) { return u.trim(); }).filter(Boolean)
+    // Foto kecil (thumbnail): diambil dari kolom thumb1, thumb2, thumb3 di SQL (maksimal 3 per buku).
+    // Kalau kosong, hanya cover depan yang tampil.
+    var extra = (Array.isArray(p.thumbs) ? p.thumbs : []).filter(Boolean)
       .map(function (u, i) { return { src: u, alt: 'Foto ' + (i + 2) }; });
     p.gallery = [{ src: p.image, alt: 'Cover depan' }].concat(extra).slice(0, MAX_THUMBS);
     return p;
@@ -915,7 +915,8 @@ var FX = {
   flyToCart: true,    // sampul buku terbang ke keranjang
   cardDrop: true,     // kartu "mati" ala Mario saat ditambahkan ke keranjang: lompat lalu jatuh
   peta: true,         // peta kuno di latar halaman keranjang, zoom ke wilayah yang dipilih
-  cardRespawn: true   // kartu muncul lagi setelah jatuh (false = tetap hilang sampai halaman dimuat ulang)
+  cardRespawn: true,  // kartu muncul lagi setelah jatuh (false = tetap hilang sampai halaman dimuat ulang)
+  kertas: true        // kertas jatuh di halaman Produk
 };
 // Pengguna yang mengaktifkan "kurangi animasi" di sistemnya tidak diberi gerakan
 var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -923,6 +924,26 @@ var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-
 /* --- Latar belakang bergerak (semua halaman) ---
    Serpihan kertas dan debu halus yang melayang, ikut bergeser saat scroll (efek kedalaman),
    dan menjauh dari kursor. Ditambah dua cahaya hangat yang bergerak pelan (lewat CSS). */
+/* Kertas jatuh di halaman Produk: beberapa lembar kertas jatuh pelan sambil berputar (hanya CSS animation, ringan). */
+function initKertas() {
+  if (!FX.kertas || REDUCE_MOTION || document.body.getAttribute('data-page') !== 'produk') return;
+  var wrap = document.createElement('div');
+  wrap.className = 'kertas-wrap';
+  wrap.setAttribute('aria-hidden', 'true');
+  var n = Math.max(6, Math.min(14, Math.round(window.innerWidth / 120)));
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  for (var i = 0; i < n; i++) {
+    var w = rnd(26, 62), k = document.createElement('div');
+    k.className = 'kertas';
+    k.style.cssText = '--x:' + rnd(-2, 98).toFixed(1) + '%;--w:' + w.toFixed(0) + 'px;--o:' + rnd(0.55, 0.95).toFixed(2) +
+      ';--d:' + rnd(14, 28).toFixed(1) + 's;--dl:-' + rnd(0, 26).toFixed(1) + 's;--dx:' + rnd(-160, 160).toFixed(0) +
+      'px;--r:' + rnd(3, 6).toFixed(1) + 's;--b:' + (w < 36 ? rnd(1, 1.8) : 0).toFixed(1) + 'px';
+    k.innerHTML = '<div class="kertas-in"></div>';
+    wrap.appendChild(k);
+  }
+  document.body.appendChild(wrap);
+}
+
 function initBackdrop() {
   if (!FX.backdrop) return;
 
@@ -1336,6 +1357,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   var page = document.body.dataset.page;
   updateBadge(false);
   initBackdrop();
+  initKertas();
 
   // Ambil data buku dari database dulu, baru tampilkan halaman
   try {
