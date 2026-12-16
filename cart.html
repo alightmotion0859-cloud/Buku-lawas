@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BukuLawas - Keranjang Belanja</title>
+  <meta name="description" content="Keranjang belanja BukuLawas: ubah jumlah, hitung total dan ongkir, lalu checkout via WhatsApp.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236e2812'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="cart">
+
+  <!-- Layar loading -->
+  <div id="pageLoader" role="status" aria-label="Memuat halaman">
+    <div class="ld-logo">B</div>
+    <div class="ld-name">BukuLawas</div>
+    <div class="ld-bar"></div>
+  </div>
+
+  <!-- Navbar (sama di semua halaman) -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="BukuLawas - Beranda">
+        <span class="brand-logo">B</span>
+        <span class="brand-text"><strong>BukuLawas</strong><span>Katalog Antik</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="produk.html">Produk</a>
+        <a href="detail.html" id="navDetail">Detail</a>
+        <a href="cart.html" class="active" aria-current="page">Keranjang <span class="cart-badge">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <div class="page-head">
+        <h1 class="page-title">Keranjang Belanja</h1>
+        <p class="page-sub">Centang buku yang ingin dibeli, isi data pemesan, lalu checkout via WhatsApp.</p>
+      </div>
+
+      <!-- Keranjang kosong -->
+      <div class="empty" id="cartEmpty" hidden>
+        <h3>Keranjang masih kosong</h3>
+        <p>Yuk pilih buku antik favorit Anda.</p>
+        <a class="btn btn-primary" href="produk.html">Lihat Produk</a>
+      </div>
+
+      <div class="cart-layout" id="cartLayout">
+
+        <!-- Daftar buku -->
+        <section aria-label="Daftar buku di keranjang">
+          <label class="select-all">
+            <input type="checkbox" id="selectAll">
+            <span>Pilih semua</span>
+            <span class="count" id="selCount"></span>
+          </label>
+          <div class="cart-list" id="cartList"></div>
+        </section>
+
+        <!-- Data pemesan, ringkasan, tombol checkout -->
+        <aside>
+          <form class="summary" id="checkoutForm" novalidate>
+            <h2>Data Pemesan</h2>
+
+            <div class="field">
+              <label for="fNama">Nama lengkap</label>
+              <input id="fNama" type="text" autocomplete="name" placeholder="Nama penerima">
+              <p class="err"></p>
+            </div>
+            <div class="field">
+              <label for="fHp">No. WhatsApp</label>
+              <input id="fHp" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890">
+              <p class="err"></p>
+            </div>
+            <div class="field">
+              <label for="fAlamat">Alamat lengkap</label>
+              <textarea id="fAlamat" rows="3" autocomplete="street-address" placeholder="Jalan, kecamatan, kota, kode pos"></textarea>
+              <p class="err"></p>
+            </div>
+            <div class="field">
+              <label for="zoneSelect">Kirim ke wilayah (Pulau Jawa) &bull; dikirim dari Sidoarjo</label>
+              <select id="zoneSelect"></select>
+              <p class="err"></p>
+            </div>
+            <div class="field">
+              <label for="fCatatan">Catatan (opsional)</label>
+              <textarea id="fCatatan" rows="2" placeholder="Misalnya: bungkus kardus tambahan"></textarea>
+            </div>
+
+            <div class="sum-rows">
+              <div class="sum-row"><span>Subtotal (yang dipilih)</span><strong id="sumSubtotal">Rp 0</strong></div>
+              <div class="sum-row"><span>Estimasi Ongkir <span id="sumWeight"></span></span><strong id="sumShip">Rp 0</strong></div>
+              <div class="sum-row sum-total"><span>Total Pembayaran</span><strong id="sumTotal">Rp 0</strong></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="checkoutBtn" type="submit">Checkout</button>
+            <p class="hint">Pesanan dikonfirmasi lewat WhatsApp. Ongkir hanya perkiraan.</p>
+          </form>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Jendela konfirmasi pesanan -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="confirmTitle">Konfirmasi Pesanan</h2>
+        <button class="modal-x" type="button" data-close aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="confirmBody"></div>
+      <div class="modal-foot" id="confirmFoot"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>BukuLawas</strong>
+      <span>Dikirim dari Sidoarjo ke seluruh Pulau Jawa</span>
+      <span>Pemesanan via WhatsApp: <a href="https://wa.me/6285974371733" target="_blank" rel="noopener">0859-7437-1733</a></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
