@@ -21,4 +21,16 @@ CREATE TABLE produk (
   stok      INT NOT NULL DEFAULT 1
 ) CHARACTER SET utf8mb4;
 
+-- id boleh dikosongkan saat menambah buku: otomatis diisi 'buku' + nomor urut (buku7, buku8, ...)
+DROP TRIGGER IF EXISTS produk_id_otomatis;
+DELIMITER $$
+CREATE TRIGGER produk_id_otomatis BEFORE INSERT ON produk
+FOR EACH ROW
+BEGIN
+  IF NEW.id IS NULL OR NEW.id = '' THEN
+    SET NEW.id = CONCAT('buku', (SELECT IFNULL(MAX(urut), 0) + 1 FROM produk));
+  END IF;
+END$$
+DELIMITER ;
+
 -- Tabel dibiarkan kosong. Tambahkan buku lewat phpMyAdmin (tab Sisipkan) atau dengan INSERT.
