@@ -13,22 +13,6 @@
    ========================================================= */
 
 /* ---------- 1) DATA PRODUK (dari database) ---------- */
-// 3 foto tambahan untuk galeri di halaman detail (sama untuk semua buku).
-const EXTRA_PHOTOS = [
-  {
-    "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuBB-DfDHaONzftxc1tYOlXmU-aGXiJxhM_Y0F-uaIR08Vm94AvJdvvJFnzofiHPhKIM_bowqB65FzTMGN3dw-nxQx1_2giZFjwXPWiKQIV2qWny2O4y2Ky_3IaS7yNs1SMO2yxRrvV8Lpj1-yBgNDNpsfHF5lGUieI_kmHOiJFOogU92HLetM8WmIjR412PXe4wXo7JrLfICqslVvuddwSdTo7uwcHsnhOIp38AzQk",
-    "alt": "Punggung buku"
-  },
-  {
-    "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuD0ovfIDaafcOxdkrWEDNuZZfHaEF9OZIHxysy1CZ0DRfcUQflagrBt51k5ZqFZ73aaHY8w7_FiMSC9UpjG0zd-lK5s6qJ3AMS_EnNIUxe3R4PR2SJw01BbB--gPsaaaFsXUZ8Lgd-SxFP2w1SjaUc67Q0XWOiZn7RQuY0Uc2fVVO6iHOsRSbS91A68_ZSLAJebszzRAMcnXQ8z3IKj9PVWSAGd7yoYLH3ZxKyJ4Ds",
-    "alt": "Tepi kertas"
-  },
-  {
-    "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuBQWHN8cEeMbMO_niGjXSMyiPF6xqjPJCKBZK6M7gdjo8gUU5B3pmCym8uiMA7sYd8yBNqJVVMjsGe_5H0EmFZ-NkDifU8QNYM7CM1xVPqAq70lFcahmbdifEFwdKBB0RburdfWiXFuiRZILKfk1hJhNkcGWQJ-fMSyewsnfzv3ro1fpIjS4IFDnfUJlwzvlpsVQ6wWpxgSNfdAWRF7zsZ4JI8DNCPgklkIbJVPHTQ",
-    "alt": "Halaman pembuka"
-  }
-];
-
 // Daftar buku TIDAK lagi ditulis di sini. Datanya diambil dari database MySQL
 // lewat api/produk.php, lalu diisi ke PRODUCTS oleh loadProducts().
 var PRODUCTS = [];
@@ -38,7 +22,7 @@ const API_URL = 'api/produk.php';
 // Ubah jadi true kalau mau dimunculkan lagi.
 const SHOW_THUMBS = false;
 // Jumlah foto kecil di halaman detail (termasuk cover depan). Foto lebihnya diabaikan.
-const MAX_THUMBS = 3;
+const MAX_THUMBS = 4;
 
 async function loadProducts() {
   var res = await fetch(API_URL, { cache: 'no-store' });
@@ -46,11 +30,11 @@ async function loadProducts() {
   var data = await res.json();
   if (!Array.isArray(data)) throw new Error('Format data dari server tidak sesuai.');
   PRODUCTS = data.map(function (p) {
-    // Foto kecil (thumbnail): kalau kolom `thumbs` di SQL diisi, pakai itu. Kalau kosong, pakai EXTRA_PHOTOS di atas.
+    // Foto kecil (thumbnail): diambil dari kolom `thumbs` di SQL. Kalau kosong, hanya cover depan yang tampil.
     // Format kolom thumbs: beberapa alamat gambar dipisah tanda | (contoh: https://a.jpg|https://b.jpg)
     var extra = String(p.thumbs || '').split('|').map(function (u) { return u.trim(); }).filter(Boolean)
       .map(function (u, i) { return { src: u, alt: 'Foto ' + (i + 2) }; });
-    p.gallery = [{ src: p.image, alt: 'Cover depan' }].concat(extra.length ? extra : EXTRA_PHOTOS).slice(0, MAX_THUMBS);
+    p.gallery = [{ src: p.image, alt: 'Cover depan' }].concat(extra).slice(0, MAX_THUMBS);
     return p;
   });
 }
