@@ -21,8 +21,8 @@ if ($db->connect_errno) {
 }
 $db->set_charset('utf8mb4');
 
-// Kolom `thumbs` (foto kecil) opsional. Kalau belum ditambahkan ke tabel, dicoba lagi tanpa kolom itu.
-$sql = 'SELECT id, title, author, category, price, synopsis, image, thumbs
+// Kolom thumb1, thumb2, thumb3 (foto kecil) opsional. Kalau belum ditambahkan ke tabel, dicoba lagi tanpa kolom itu.
+$sql = 'SELECT id, title, author, category, price, synopsis, image, thumb1, thumb2, thumb3
         FROM produk
         WHERE stok > 0
         ORDER BY urut';
@@ -50,7 +50,11 @@ while ($r = $hasil->fetch_assoc()) {
         'price'    => (int) $r['price'],
         'synopsis' => $r['synopsis'],
         'image'    => $r['image'],
-        'thumbs'   => isset($r['thumbs']) ? $r['thumbs'] : '',
+        'thumbs'   => array_values(array_filter(array(
+            isset($r['thumb1']) ? trim($r['thumb1']) : '',
+            isset($r['thumb2']) ? trim($r['thumb2']) : '',
+            isset($r['thumb3']) ? trim($r['thumb3']) : '',
+        ), 'strlen')),
     );
 }
 
