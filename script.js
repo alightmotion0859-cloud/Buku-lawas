@@ -60,6 +60,20 @@ const BOOK_WEIGHT_G = 400; // perkiraan berat 1 buku (gram)
 const STORAGE = { cart: 'bukulawas_cart', zone: 'bukulawas_zone', last: 'bukulawas_last' };
 
 /* ---------- 3) FUNGSI BANTU ---------- */
+// Jalankan pekerjaan "hiasan" (partikel, peta latar, kemiringan kartu) paling akhir:
+// setelah halaman selesai dimuat (atau maksimal 3 detik) dan browser sedang senggang.
+function whenIdle(fn) {
+  var started = false;
+  function go() {
+    if (started) return;
+    started = true;
+    if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 2000 });
+    else setTimeout(fn, 300);
+  }
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
+  setTimeout(go, 3000);
+}
 function $(selector, root) { return (root || document).querySelector(selector); }
 function $$(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
 
@@ -183,11 +197,12 @@ function showToast(message, withLink) {
 }
 
 // Kartu produk (dipakai di Beranda, Produk, dan Detail)
-function cardHTML(p) {
+function cardHTML(p, i) {
+  var first = typeof i !== 'number' || i < 4;   // 4 kartu pertama dimuat dulu, sisanya menunggu didekati
   return '' +
     '<article class="card">' +
       '<a class="card-link" href="detail.html?id=' + p.id + '" aria-label="Lihat detail ' + esc(p.title) + '">' +
-        '<div class="card-img"><img src="' + p.image + '" alt="' + esc(p.title) + '" decoding="async"></div>' +
+        '<div class="card-img"><img src="' + p.image + '" alt="' + esc(p.title) + '" decoding="async"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + '></div>' +
         '<p class="card-author">' + esc(p.author) + '</p>' +
         '<h3 class="card-title">' + esc(p.title) + '</h3>' +
         '<div class="card-price"><strong>' + rupiah(p.price) + '</strong></div>' +
@@ -221,7 +236,12 @@ function initLoader() {
     }, wait);
   }
 
-  var pending = $$('.card-img img, .gallery-main img, .hero-covers img, .cart-thumb img').filter(function (img) { return !img.complete; });
+  var vh = window.innerHeight;
+  var pending = $$('.card-img img, .gallery-main img, .hero-covers img, .cart-thumb img').filter(function (img) {
+    if (img.complete) return false;
+    var r = img.getBoundingClientRect();
+    return r.top < vh && r.bottom > 0;          // gambar di bawah layar tidak ditunggu
+  });
   if (!pending.length) { hide(); }
   else {
     var left = pending.length;
@@ -279,7 +299,7 @@ function initHome() {
 /* --- Etalase animasi di Beranda ---
    Carousel 3D yang berputar terus (berulang), dengan:
    - pindah otomatis tiap beberapa detik + garis kemajuan seperti pemutar video
-   - bereaksi pada kursor: miring mengikuti kursor, kilau di sampul, partikel menjauh
+   - bereaksi pada kursor: miring mengikuti kursor, kilau di sampul
    - bisa digeser/ditarik, diklik, tombol sebelumnya/berikutnya, titik, dan panah keyboard
    - jeda saat kursor di atasnya, berhenti saat tidak terlihat (hemat baterai), dan tidak
      berputar sendiri bila pengguna mengaktifkan "kurangi animasi" di sistemnya */
@@ -304,8 +324,7 @@ function initShowcase() {
   // active: buku di tengah | elapsed: waktu berjalan (ms) | steps: sisa langkah saat lompat ke titik tertentu
   var st = { active: 0, elapsed: 0, playing: !reduce && n > 1, hover: false, focus: false, drag: null, moved: false, steps: 0, onScreen: true };
   var tx = 0, ty = 0, cx = 0, cy = 0;          // kemiringan: target dan nilai yang sedang berjalan
-  var pointer = { x: -999, y: -999 };          // posisi kursor di dalam etalase (untuk partikel)
-  var raf = 0, last = 0, lastBar = '', lastTf = '';
+  var raf = 0, last = 0, lastBar = '', lastTf = '', pAcc = 0, fxOn = false;
 
   /* ---- Susun elemen ---- */
   track.innerHTML = books.map(function (p, i) {
@@ -406,7 +425,7 @@ function initShowcase() {
   function newPart(anywhere) {
     return {
       x: Math.random() * W, y: anywhere ? Math.random() * H : H + 12,
-      r: 2 + Math.random() * 3.5, vy: 12 + Math.random() * 22,
+      r: (2 + Math.random() * 3.5) * 1.25, vy: 12 + Math.random() * 22,
       ph: Math.random() * 6.28, sw: 10 + Math.random() * 16,
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.6,
       c: colors[(Math.random() * colors.length) | 0], page: Math.random() < 0.55, a: 0.25 + Math.random() * 0.35
@@ -421,7 +440,7 @@ function initShowcase() {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = Math.min(34, Math.round(W / 26));
+    var want = Math.min(38, Math.round(W / 23));
     while (parts.length < want) parts.push(newPart(true));
     parts.length = Math.min(parts.length, want);
   }
@@ -435,13 +454,6 @@ function initShowcase() {
       p.ph += s * 1.3;
       p.rot += p.vr * s;
       var x = p.x + Math.sin(p.ph) * p.sw;
-      // menjauh dari kursor
-      var dx = x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy;
-      if (d2 < 8100 && d2 > 0.01) {
-        var d = Math.sqrt(d2), f = ((90 - d) / 90) * 140 * s;
-        p.x += (dx / d) * f;
-        p.y += (dy / d) * f;
-      }
       if (p.y < -14) { parts[i] = p = newPart(false); x = p.x; }
       ctx.globalAlpha = p.a;
       ctx.fillStyle = p.c;
@@ -479,7 +491,10 @@ function initShowcase() {
       cy += (ty - cy) * 0.08;
       var tf = 'rotateX(' + (cy * -6).toFixed(2) + 'deg) rotateY(' + (cx * 9).toFixed(2) + 'deg)';
       if (tf !== lastTf) { track.style.transform = tf; lastTf = tf; }
-      drawParticles(dt);
+      if (fxOn) {                                          // partikel baru jalan setelah halaman siap
+        pAcc += dt;
+        if (pAcc >= PARTICLE_MS - 3) { drawParticles(pAcc); pAcc = 0; }   // partikel 15 fps
+      }
     }
   }
   // Berhenti saat etalase tidak terlihat atau tab disembunyikan; mulai lagi saat terlihat
@@ -530,20 +545,17 @@ function initShowcase() {
   });
   window.addEventListener('pointercancel', function () { st.drag = null; stage.classList.remove('drag'); });
 
-  // Kursor: jeda perputaran, miring mengikuti kursor, kilau di sampul, partikel menjauh
+  // Kursor: jeda perputaran, miring mengikuti kursor, kilau di sampul
   stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') st.hover = true; });
   stage.addEventListener('pointerleave', function () {
     st.hover = false;
     tx = 0; ty = 0;
-    pointer.x = -999; pointer.y = -999;
   });
   stage.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;
     var r = stage.getBoundingClientRect();
     tx = ((e.clientX - r.left) / r.width) * 2 - 1;
     ty = ((e.clientY - r.top) / r.height) * 2 - 1;
-    pointer.x = e.clientX - r.left;
-    pointer.y = e.clientY - r.top;
     var cur = els[st.active].getBoundingClientRect();
     els[st.active].style.setProperty('--sx', ((e.clientX - cur.left) / cur.width * 100).toFixed(1) + '%');
     els[st.active].style.setProperty('--sy', ((e.clientY - cur.top) / cur.height * 100).toFixed(1) + '%');
@@ -569,8 +581,8 @@ function initShowcase() {
   layout();
   sync();
   renderInfo();
-  resize();
   setPlaying(st.playing);
+  whenIdle(function () { resize(); fxOn = true; });   // partikel etalase dimuat paling akhir
 }
 
 /* --- Halaman Produk (produk.html) --- */
@@ -707,7 +719,7 @@ function initCart() {
   }).join('');
   var savedZone = readStore(STORAGE.zone, '');
   if (SHIPPING_ZONES[savedZone]) zoneSel.value = savedZone;
-  initPeta(zoneSel);   // peta latar: zoom ke wilayah yang dipilih
+  whenIdle(function () { initPeta(zoneSel); });   // peta latar (dimuat belakangan): zoom ke wilayah yang dipilih
 
   /* Tampilkan daftar keranjang */
   function render() {
@@ -908,6 +920,10 @@ function initCart() {
 
 /* ---------- 7) EFEK TAMBAHAN ---------- */
 // Ubah ke false untuk mematikan satu efek (misalnya kalau terasa berat di laptop lama)
+// Partikel (latar belakang dan etalase) digambar 15 kali per detik
+var PARTICLE_FPS = 15;
+var PARTICLE_MS = 1000 / PARTICLE_FPS;
+
 var FX = {
   backdrop: true,     // latar bergerak di semua halaman
   cardReveal: true,   // kartu muncul bergantian
@@ -915,35 +931,14 @@ var FX = {
   flyToCart: true,    // sampul buku terbang ke keranjang
   cardDrop: true,     // kartu "mati" ala Mario saat ditambahkan ke keranjang: lompat lalu jatuh
   peta: true,         // peta kuno di latar halaman keranjang, zoom ke wilayah yang dipilih
-  cardRespawn: true,  // kartu muncul lagi setelah jatuh (false = tetap hilang sampai halaman dimuat ulang)
-  kertas: true        // kertas jatuh di halaman Produk
+  cardRespawn: true   // kartu muncul lagi setelah jatuh (false = tetap hilang sampai halaman dimuat ulang)
 };
 // Pengguna yang mengaktifkan "kurangi animasi" di sistemnya tidak diberi gerakan
 var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* --- Latar belakang bergerak (semua halaman) ---
    Serpihan kertas dan debu halus yang melayang, ikut bergeser saat scroll (efek kedalaman),
-   dan menjauh dari kursor. Ditambah dua cahaya hangat yang bergerak pelan (lewat CSS). */
-/* Kertas jatuh di halaman Produk: beberapa lembar kertas jatuh pelan sambil berputar (hanya CSS animation, ringan). */
-function initKertas() {
-  if (!FX.kertas || REDUCE_MOTION || document.body.getAttribute('data-page') !== 'produk') return;
-  var wrap = document.createElement('div');
-  wrap.className = 'kertas-wrap';
-  wrap.setAttribute('aria-hidden', 'true');
-  var n = Math.max(6, Math.min(14, Math.round(window.innerWidth / 120)));
-  function rnd(a, b) { return a + Math.random() * (b - a); }
-  for (var i = 0; i < n; i++) {
-    var w = rnd(26, 62), k = document.createElement('div');
-    k.className = 'kertas';
-    k.style.cssText = '--x:' + rnd(-2, 98).toFixed(1) + '%;--w:' + w.toFixed(0) + 'px;--o:' + rnd(0.55, 0.95).toFixed(2) +
-      ';--d:' + rnd(14, 28).toFixed(1) + 's;--dl:-' + rnd(0, 26).toFixed(1) + 's;--dx:' + rnd(-160, 160).toFixed(0) +
-      'px;--r:' + rnd(3, 6).toFixed(1) + 's;--b:' + (w < 36 ? rnd(1, 1.8) : 0).toFixed(1) + 'px';
-    k.innerHTML = '<div class="kertas-in"></div>';
-    wrap.appendChild(k);
-  }
-  document.body.appendChild(wrap);
-}
-
+   Ditambah dua cahaya hangat yang bergerak pelan (lewat CSS). */
 function initBackdrop() {
   if (!FX.backdrop) return;
 
@@ -965,7 +960,6 @@ function initBackdrop() {
   var cs = getComputedStyle(document.documentElement);
   var colors = ['--gold', '--primary-2', '--primary'].map(function (v) { return cs.getPropertyValue(v).trim() || '#8c3e26'; });
   var W = 0, H = 0, parts = [];
-  var pointer = { x: -999, y: -999 };
   var lastScroll = window.pageYOffset || 0, scrollDy = 0;
   var raf = 0, last = 0;
 
@@ -973,7 +967,7 @@ function initBackdrop() {
     var z = 0.3 + Math.random() * 0.7;                       // kedalaman: kecil = jauh (lebih pelan dan kecil)
     return {
       x: Math.random() * W, y: anywhere ? Math.random() * H : H + 16, z: z,
-      r: (1.5 + Math.random() * 3.2) * (0.6 + z * 0.6),
+      r: (1.5 + Math.random() * 3.2) * (0.6 + z * 0.6) * 1.25,
       vy: (8 + Math.random() * 16) * z,
       ph: Math.random() * 6.28, sw: 8 + Math.random() * 18,
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.4,
@@ -988,7 +982,7 @@ function initBackdrop() {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = Math.min(30, Math.round((W * H) / 52000));    // layar kecil = lebih sedikit
+    var want = Math.min(34, Math.round((W * H) / 46000));    // layar kecil = lebih sedikit
     while (parts.length < want) parts.push(make(true));
     parts.length = Math.min(parts.length, want);
   }
@@ -1001,12 +995,6 @@ function initBackdrop() {
       p.ph += s * 1.2;
       p.rot += p.vr * s;
       var x = p.x + Math.sin(p.ph) * p.sw;
-      var dx = x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy;
-      if (d2 < 12100 && d2 > 0.01) {                         // menjauh dari kursor (radius 110px)
-        var d = Math.sqrt(d2), f = ((110 - d) / 110) * 150 * s;
-        p.x += (dx / d) * f;
-        p.y += (dy / d) * f;
-      }
       if (p.y < -18) { parts[i] = p = make(false); x = p.x; }
       else if (p.y > H + 24) { p.y = -12; p.x = Math.random() * W; }
       ctx.globalAlpha = p.a;
@@ -1029,7 +1017,7 @@ function initBackdrop() {
   function frame(t) {
     raf = requestAnimationFrame(frame);
     var dt = t - last;
-    if (dt < 32) return;                                     // sekitar 30 gambar per detik: cukup untuk gerak pelan, lebih ringan
+    if (dt < PARTICLE_MS - 3) return;                        // partikel digambar 15 kali per detik (hemat tenaga)
     last = t;
     draw(Math.min(dt, 100));
   }
@@ -1043,10 +1031,6 @@ function initBackdrop() {
     scrollDy += y - lastScroll;
     lastScroll = y;
   }, { passive: true });
-  window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'mouse') { pointer.x = e.clientX; pointer.y = e.clientY; }
-  }, { passive: true });
-  document.documentElement.addEventListener('mouseleave', function () { pointer.x = -999; pointer.y = -999; });
   var resizeTimer;
   window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); });
   document.addEventListener('visibilitychange', updateRun);
@@ -1061,7 +1045,7 @@ function enhanceCards(root) {
   var cards = $$('.card', root);
 
   // Miring mengikuti kursor, dengan kilau di sampul (hanya untuk mouse)
-  if (FX.cardTilt) {
+  if (FX.cardTilt) whenIdle(function () {
     cards.forEach(function (card) {
       card.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
@@ -1077,7 +1061,7 @@ function enhanceCards(root) {
         card.classList.remove('tilting');
       });
     });
-  }
+  });
 
   // Muncul bergantian saat masuk layar (juga setiap kali daftar diganti oleh filter atau pencarian)
   if (FX.cardReveal && 'IntersectionObserver' in window) {
@@ -1356,8 +1340,7 @@ function showLoadError(detail) {
 document.addEventListener('DOMContentLoaded', async function () {
   var page = document.body.dataset.page;
   updateBadge(false);
-  initBackdrop();
-  initKertas();
+  whenIdle(initBackdrop);   // latar bergerak dan partikel dimuat paling akhir
 
   // Ambil data buku dari database dulu, baru tampilkan halaman
   try {

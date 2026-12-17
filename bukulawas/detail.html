@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BukuLawas - Detail Buku</title>
+  <meta name="description" content="Detail buku bekas BukuLawas: foto, harga, deskripsi, dan laporan kondisi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236e2812'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="detail">
+
+  <!-- Layar loading -->
+  <div id="pageLoader" role="status" aria-label="Memuat halaman">
+    <div class="ld-logo">B</div>
+    <div class="ld-name">BukuLawas</div>
+    <div class="ld-bar"></div>
+  </div>
+
+  <!-- Navbar (sama di semua halaman) -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="BukuLawas - Beranda">
+        <span class="brand-logo">B</span>
+        <span class="brand-text"><strong>BukuLawas</strong><span>Katalog Antik</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="produk.html">Produk</a>
+        <a href="detail.html" id="navDetail" class="active" aria-current="page">Detail</a>
+        <a href="cart.html">Keranjang <span class="cart-badge">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="has-band">
+    <div class="container">
+
+      <nav class="breadcrumb" aria-label="Jejak halaman">
+        <a href="index.html">Beranda</a> &rsaquo; <a href="produk.html">Produk</a> &rsaquo; <span id="crumbTitle">Detail buku</span>
+      </nav>
+
+      <div class="detail">
+
+        <!-- Galeri foto -->
+        <div class="gallery">
+          <div class="gallery-main"><img id="mainImg" alt="" decoding="async"></div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <!-- Informasi buku -->
+        <div class="d-info">
+          <span class="d-cat" id="dKategori"></span>
+          <h1 class="d-title" id="dTitle"></h1>
+          <p class="d-by">Oleh <strong id="dAuthor"></strong></p>
+
+          <div class="d-price">
+            <strong id="dPrice"></strong>
+          </div>
+
+          <section class="panel" aria-labelledby="hDeskripsi">
+            <div class="panel-head">
+              <h2 id="hDeskripsi">Deskripsi Buku</h2>
+            </div>
+            <h3>Sinopsis Buku</h3>
+            <p class="synopsis" id="dSynopsis"></p>
+            <dl class="spec">
+              <dt>Kategori</dt><dd id="dKategori2"></dd>
+              <dt>Berat</dt><dd id="dBerat"></dd>
+            </dl>
+          </section>
+
+          <div class="d-actions">
+            <button class="btn btn-outline" id="btnAdd" type="button">+ Keranjang</button>
+            <button class="btn btn-primary" id="btnBuy" type="button">Beli Sekarang</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  <!-- Buku lainnya: pita lebar penuh berlatar rak buku (rak-buku.svg) -->
+    <section class="rak" aria-labelledby="hLain">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="hLain">Buku Lainnya</h2>
+          <a class="link-more" href="produk.html">Semua produk &rsaquo;</a>
+        </div>
+        <div class="grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>BukuLawas</strong>
+      <span>Dikirim dari Sidoarjo ke seluruh Pulau Jawa</span>
+      <span>Pemesanan via WhatsApp: <a href="https://wa.me/6285974371733" target="_blank" rel="noopener">0859-7437-1733</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

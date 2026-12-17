@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BukuLawas - Beranda</title>
+  <meta name="description" content="Toko buku bekas dan arsip klasik pilihan. Audit fisik manual, kondisi dilaporkan jujur, dikirim dari Sidoarjo.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236e2812'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="home">
+
+  <!-- Layar loading -->
+  <div id="pageLoader" role="status" aria-label="Memuat halaman">
+    <div class="ld-logo">B</div>
+    <div class="ld-name">BukuLawas</div>
+    <div class="ld-bar"></div>
+  </div>
+
+  <!-- Navbar (sama di semua halaman) -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="BukuLawas - Beranda">
+        <span class="brand-logo">B</span>
+        <span class="brand-text"><strong>BukuLawas</strong><span>Katalog Antik</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html" class="active" aria-current="page">Beranda</a>
+        <a href="produk.html">Produk</a>
+        <a href="detail.html" id="navDetail">Detail</a>
+        <a href="cart.html">Keranjang <span class="cart-badge">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-inner">
+          <span class="eyebrow">Koleksi terkurasi &amp; autentik</span>
+          <h1>Buku bekas pilihan, cerita yang tak lekang oleh waktu.</h1>
+          <p class="lead">Setiap buku di BukuLawas melewati audit fisik manual. Kondisi dilaporkan apa adanya, dari foxing alami sampai jilid yang masih kuat, supaya Anda membeli tanpa ragu.</p>
+          <form class="hero-search" action="produk.html" method="get" role="search">
+            <input class="input" type="search" name="q" placeholder="Cari judul atau penulis..." aria-label="Cari buku">
+            <button class="btn btn-primary" type="submit">Cari</button>
+          </form>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="produk.html">Lihat Semua Produk</a>
+            <a class="btn btn-outline" href="https://wa.me/6285974371733" target="_blank" rel="noopener">Tanya via WhatsApp</a>
+          </div>
+        </div>
+        <div class="hero-covers" id="heroCovers" aria-hidden="true"></div>
+      </section>
+
+      <!-- Angka ringkas -->
+      <section class="stats" aria-label="Ringkasan toko">
+        <div class="stat"><strong id="statJudul">6</strong><span>Judul siap koleksi</span></div>
+        <div class="stat"><strong>100%</strong><span>Audit fisik manual</span></div>
+        <div class="stat"><strong id="statKategori">3</strong><span>Kategori buku</span></div>
+      </section>
+
+      <!-- Etalase animasi -->
+      <section class="section" aria-labelledby="hEtalase">
+        <div class="section-head">
+          <div>
+            <h2 id="hEtalase">Etalase Berjalan</h2>
+            <p>Berputar otomatis. Geser, klik, atau arahkan kursor ke buku untuk mencobanya.</p>
+          </div>
+          <a class="link-more" href="produk.html">Semua produk &rsaquo;</a>
+        </div>
+
+        <div class="stage" id="stage" role="region" aria-roledescription="carousel" aria-label="Etalase buku" tabindex="0">
+          <canvas class="stage-fx" id="stageFx" aria-hidden="true"></canvas>
+
+          <div class="stage-grid">
+            <div class="stage-info" id="stageInfo">
+              <span class="stage-cat" id="stageCat"></span>
+              <h3 class="stage-title" id="stageTitle"></h3>
+              <p class="stage-author" id="stageAuthor"></p>
+              <p class="stage-price" id="stagePrice"></p>
+              <div class="stage-actions">
+                <a class="btn btn-primary" id="stageLink" href="produk.html">Lihat Detail</a>
+                <button class="btn btn-outline" id="stageAdd" type="button">+ Keranjang</button>
+              </div>
+            </div>
+            <div class="stage-3d" aria-hidden="true">
+              <div class="stage-track" id="stageTrack"></div>
+            </div>
+          </div>
+
+          <div class="stage-controls" id="stageControls">
+            <button class="stage-btn" id="stagePrev" type="button" aria-label="Buku sebelumnya">&lsaquo;</button>
+            <button class="stage-btn" id="stagePlay" type="button" aria-label="Jeda perputaran"></button>
+            <button class="stage-btn" id="stageNext" type="button" aria-label="Buku berikutnya">&rsaquo;</button>
+            <span class="stage-count" id="stageCount" aria-hidden="true"></span>
+            <div class="stage-dots" id="stageDots"></div>
+          </div>
+
+          <div class="stage-progress" aria-hidden="true"><span id="stageBar"></span></div>
+        </div>
+      </section>
+
+      <!-- Kategori -->
+      <section class="section" aria-labelledby="hKategori">
+        <div class="section-head">
+          <div>
+            <h2 id="hKategori">Kategori</h2>
+            <p>Pilih kategori untuk langsung melihat bukunya.</p>
+          </div>
+          <a class="link-more" href="produk.html">Semua produk &rsaquo;</a>
+        </div>
+        <div class="cat-grid" id="kategoriGrid"></div>
+      </section>
+
+      <!-- Produk unggulan -->
+      <section class="section" aria-labelledby="hUnggulan">
+        <div class="section-head">
+          <div>
+            <h2 id="hUnggulan">Buku Terbaru</h2>
+            <p>Buku yang baru ditambahkan ke katalog. Klik buku untuk melihat detailnya.</p>
+          </div>
+          <a class="link-more" href="produk.html">Lihat semua &rsaquo;</a>
+        </div>
+        <div class="grid" id="unggulanGrid"></div>
+      </section>
+
+      <!-- Mengapa BukuLawas -->
+      <section class="section" aria-labelledby="hMengapa">
+        <div class="section-head"><h2 id="hMengapa">Mengapa BukuLawas</h2></div>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Audit fisik manual</h3>
+            <p>Setiap buku diperiksa langsung, dari cover, jilid, sampai kondisi kertas, lalu diberi grade A sampai B.</p>
+          </div>
+          <div class="info-card">
+            <h3>Laporan kondisi jujur</h3>
+            <p>Kondisi ditampilkan apa adanya di halaman detail, dari foxing alami sampai jilid yang masih kuat.</p>
+          </div>
+          <div class="info-card">
+            <h3>Garansi keaslian</h3>
+            <p>Bila ada halaman hilang tanpa catatan, buku kami ganti penuh atau dana dikembalikan tanpa potongan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Informasi toko -->
+      <section class="section" aria-labelledby="hInfo">
+        <div class="section-head"><h2 id="hInfo">Informasi Toko</h2></div>
+        <dl class="store-info">
+          <div><dt>Lokasi</dt><dd>Sidoarjo, Jawa Timur</dd></div>
+          <div><dt>Pengiriman</dt><dd>Seluruh Pulau Jawa</dd></div>
+          <div><dt>Pemesanan</dt><dd><a href="https://wa.me/6285974371733" target="_blank" rel="noopener">WhatsApp 0859-7437-1733</a></dd></div>
+          <div><dt>Kondisi buku</dt><dd>Grade A sampai B, stok umumnya 1 eksemplar</dd></div>
+        </dl>
+      </section>
+
+      <!-- Cara memesan -->
+      <section class="section" aria-labelledby="hCara">
+        <div class="section-head"><h2 id="hCara">Cara Memesan</h2></div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-no">1</div>
+            <div><h3>Pilih buku</h3><p>Cari di halaman <a href="produk.html">Produk</a> berdasarkan judul, penulis, atau kategori, lalu tambahkan ke keranjang.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-no">2</div>
+            <div><h3>Centang dan isi data</h3><p>Buka <a href="cart.html">Keranjang</a>, centang buku yang mau dibeli, lalu isi data pemesan dan wilayah tujuan.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-no">3</div>
+            <div><h3>Checkout via WhatsApp</h3><p>Periksa ringkasan pesanan, kirim ke WhatsApp kami, lalu kami konfirmasi stok, pembayaran, dan pengiriman.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ajakan akhir -->
+      <section class="section">
+        <div class="cta">
+          <div>
+            <h2>Temukan buku incaran Anda.</h2>
+            <p>Stok kebanyakan hanya 1 eksemplar per judul, jadi jangan sampai keduluan.</p>
+          </div>
+          <a class="btn" href="produk.html">Buka Produk</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>BukuLawas</strong>
+      <span>Dikirim dari Sidoarjo ke seluruh Pulau Jawa</span>
+      <span>Pemesanan via WhatsApp: <a href="https://wa.me/6285974371733" target="_blank" rel="noopener">0859-7437-1733</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
