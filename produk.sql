@@ -1,22 +1,45 @@
--- BukuLawas: SUMBER DATA KATALOG.
--- Di Netlify, build.js membaca semua "INSERT INTO produk" di file ini setiap ada push,
--- lalu membuat data/produk.json untuk website. Tidak perlu PHP atau MySQL.
+-- =====================================================================
+-- BukuLawas: SUMBER DATA KATALOG (tanpa PHP, tanpa database)
+-- =====================================================================
+-- Setiap push ke GitHub, Netlify menjalankan build.js. File itu membaca semua
+-- perintah "INSERT INTO produk" di sini dan membuat data/produk.json untuk website.
 --
--- Menambah buku : tambahkan INSERT di bagian paling bawah file ini, commit, lalu push.
--- Menyembunyikan: ubah stok jadi 0.     Menghapus: hapus baris bukunya.
--- Tanda petik di dalam teks ditulis dua kali (contoh: 'Sang Pemimpi''s').
--- urut dan id boleh dikosongkan: otomatis jadi nomor berikutnya dan 'buku' + nomor.
--- Minimal harus ada 1 buku dengan stok lebih dari 0.
+-- CARA KERJA
+--   Menambah buku : salin salah satu contoh di bawah, tempel di paling bawah, commit, push.
+--   Menyembunyikan: ubah stok menjadi 0.
+--   Menghapus     : hapus bagian bukunya.
 --
--- Kolom: title, author, category, price, synopsis, image, stok
--- Opsional: thumb1, thumb2, thumb3 (foto kecil tambahan)
+-- ATURAN PENULISAN
+--   * Teks memakai tanda petik satu '...'. Petik di dalam teks ditulis dua kali:  'Sang Pemimpi''s'
+--   * Angka (price, stok) ditulis tanpa petik dan tanpa titik: 70000
+--   * Kosong ditulis NULL.
+--   * urut dan id boleh tidak ditulis: otomatis jadi nomor berikutnya dan 'buku' + nomor.
+--   * Gambar: pakai file di folder situs (mis. 'teruslah.png') atau alamat https://...
+--     Foto kecil tambahan (opsional): kolom thumb1, thumb2, thumb3.
+--   * Setiap INSERT diakhiri tanda titik koma ;
+--
+-- Kolom yang tersedia:
+--   urut, id, title, author, category, price, synopsis, image, thumb1, thumb2, thumb3, stok
+-- =====================================================================
 
-INSERT INTO produk (urut, id, title, author, category, price, synopsis, image, stok) VALUES
-(1, 'buku1', 'Teruslah bodoh janganlah pintar', 'Tere Liye', 'Politik', 70000,
- 'Tegak kan kebenaran woi',
- 'img/teruslah.png',
+
+-- ---------- Contoh 1: paling sederhana (urut dan id otomatis) ----------
+INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUES
+('Teruslah Bodoh Jangan Pintar', 'Tere Liye', 'Politik', 70000,
+ 'Tegakkan kebenaran, jangan diam melihat ketidakadilan.',
+ 'teruslah.png',
  1);
 
--- Contoh buku berikutnya (hapus tanda -- di depan untuk mengaktifkan):
+
+-- ---------- Contoh 2: beberapa buku sekaligus ----------
+-- (hapus tanda -- di depan baris untuk mengaktifkan)
 -- INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUES
--- ('Judul Buku', 'Penulis', 'Kategori', 50000, 'Sinopsis singkat', 'img/cover-buku.jpg', 1);
+-- ('Judul Buku Satu', 'Penulis A', 'Novel', 50000, 'Sinopsis singkat buku satu.', 'images/buku-satu.jpg', 1),
+-- ('Judul Buku Dua',  'Penulis B', 'Sejarah', 85000, 'Sinopsis singkat buku dua.', 'images/buku-dua.jpg', 2);
+
+
+-- ---------- Contoh 3: lengkap dengan id, urut, dan foto kecil ----------
+-- INSERT INTO produk (urut, id, title, author, category, price, synopsis, image, thumb1, thumb2, thumb3, stok) VALUES
+-- (20, 'sang-pemimpi', 'Sang Pemimpi', 'Andrea Hirata', 'Novel', 65000,
+--  'Kisah Ikal dan Arai mengejar mimpi. Kondisi grade A, ada foxing ringan di tepi halaman.',
+--  'images/sang-pemimpi.jpg', 'images/sang-pemimpi-2.jpg', 'images/sang-pemimpi-3.jpg', NULL, 1);

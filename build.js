@@ -4,7 +4,7 @@
    Dijalankan Netlify setiap ada push (lihat netlify.toml), atau manual: node build.js
    Tugas:
      1) Membaca semua "INSERT INTO produk ..." di produk.sql
-     2) Menulis data/produk.json (dipakai script.js, menggantikan api/produk.php)
+     2) Menulis data/produk.json (dipakai script.js)
      3) Menyalin situs ke folder dist/ (yang dipublikasikan Netlify)
    Tanpa paket tambahan, cukup Node.js 16 ke atas.
    ========================================================= */
@@ -164,7 +164,7 @@ function parseInserts(tokens) {
   return rows;
 }
 
-/* ---------- 3) Menjadi daftar buku (sama seperti isi api/produk.php) ---------- */
+/* ---------- 3) Menjadi daftar buku ---------- */
 function toBooks(rows) {
   const books = [];
   const ids = new Set(), urutSeen = new Set();

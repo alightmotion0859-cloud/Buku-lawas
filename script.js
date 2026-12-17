@@ -13,8 +13,8 @@
    ========================================================= */
 
 /* ---------- 1) DATA PRODUK (dari database) ---------- */
-// Daftar buku TIDAK ditulis di sini. Datanya diambil dari data/produk.json
-// (dibuat dari produk.sql oleh build.js), lalu diisi ke PRODUCTS oleh loadProducts().
+// Daftar buku TIDAK ditulis di sini. Datanya dibaca dari data/produk.json,
+// yang dibuat otomatis dari produk.sql oleh build.js, lalu diisi ke PRODUCTS oleh loadProducts().
 var PRODUCTS = [];
 const DATA_URL = 'data/produk.json';   // dibuat otomatis dari produk.sql oleh build.js (Netlify)
 
@@ -34,7 +34,7 @@ async function fetchCatalog(url) {
 }
 
 async function loadProducts() {
-  var data = await fetchCatalog(DATA_URL);              // file statis dari build.js (Netlify)
+  var data = await fetchCatalog(DATA_URL);              // file statis (Netlify)
   PRODUCTS = data.map(function (p) {
     // Foto kecil (thumbnail): diambil dari kolom thumb1, thumb2, thumb3 di SQL (maksimal 3 per buku).
     // Kalau kosong, hanya cover depan yang tampil.
@@ -1331,14 +1331,13 @@ function dropCard(card) {
 }
 
 /* ---------- MULAI: jalankan sesuai halaman ---------- */
-// Pesan kalau data buku gagal diambil dari database
+// Pesan kalau data buku gagal diambil
 function showLoadError(detail) {
   var box = document.createElement('div');
   box.setAttribute('role', 'alert');
   box.style.cssText = 'max-width:640px;margin:48px auto;padding:20px 24px;border:1px solid #c9b8a4;border-radius:12px;background:#fff8ee;text-align:center;line-height:1.6';
   box.innerHTML = '<strong>Katalog gagal dimuat.</strong><br>' +
-    'Pastikan <b>data/produk.json</b> ada (dibuat otomatis oleh Netlify, atau jalankan <b>node build.js</b>). ' +
-    'Di XAMPP, pastikan Apache dan MySQL menyala dan buka lewat <b>http://localhost/bukulawas/</b>.' +
+    'Pastikan <b>data/produk.json</b> ada (dibuat otomatis oleh Netlify, atau jalankan <b>node build.js</b> lalu buka folder <b>dist</b> lewat server lokal).' +
     '<br><small></small>';
   $('small', box).textContent = detail || '';
   (document.querySelector('main') || document.body).prepend(box);
