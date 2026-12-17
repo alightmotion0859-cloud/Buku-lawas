@@ -12,7 +12,7 @@
 -- Opsional: thumb1, thumb2, thumb3 (foto kecil tambahan)
 
 INSERT INTO produk (urut, id, title, author, category, price, synopsis, image, stok) VALUES
-(1, 'buku1', 'Teruslah bodoh janganlah pintar', 'irsyad', 'Politik', 70000,
+(1, 'buku1', 'Teruslah bodoh janganlah pintar', 'Tere Liye', 'Politik', 70000,
  'Tegak kan kebenaran woi',
  'teruslah.png',
  1);
