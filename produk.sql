@@ -14,9 +14,9 @@
 INSERT INTO produk (urut, id, title, author, category, price, synopsis, image, stok) VALUES
 (1, 'buku1', 'Teruslah bodoh janganlah pintar', 'Tere Liye', 'Politik', 70000,
  'Tegak kan kebenaran woi',
- 'teruslah.png',
+ 'img/teruslah.png',
  1);
 
 -- Contoh buku berikutnya (hapus tanda -- di depan untuk mengaktifkan):
 -- INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUES
--- ('Judul Buku', 'Penulis', 'Kategori', 50000, 'Sinopsis singkat', 'images/cover-buku.jpg', 1);
+-- ('Judul Buku', 'Penulis', 'Kategori', 50000, 'Sinopsis singkat', 'img/cover-buku.jpg', 1);
