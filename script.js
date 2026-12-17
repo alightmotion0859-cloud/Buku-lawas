@@ -13,11 +13,10 @@
    ========================================================= */
 
 /* ---------- 1) DATA PRODUK (dari database) ---------- */
-// Daftar buku TIDAK lagi ditulis di sini. Datanya diambil dari database MySQL
-// lewat api/produk.php, lalu diisi ke PRODUCTS oleh loadProducts().
+// Daftar buku TIDAK ditulis di sini. Datanya diambil dari data/produk.json
+// (dibuat dari produk.sql oleh build.js), lalu diisi ke PRODUCTS oleh loadProducts().
 var PRODUCTS = [];
 const DATA_URL = 'data/produk.json';   // dibuat otomatis dari produk.sql oleh build.js (Netlify)
-const API_URL = 'api/produk.php';     // cadangan untuk XAMPP lokal bila data/produk.json belum dibuat
 
 // Tampilkan deretan foto kecil di halaman detail? false = disembunyikan sementara (kodenya tetap ada).
 // Ubah jadi true kalau mau dimunculkan lagi.
@@ -35,12 +34,7 @@ async function fetchCatalog(url) {
 }
 
 async function loadProducts() {
-  var data;
-  try { data = await fetchCatalog(DATA_URL); }          // utama: file statis (Netlify)
-  catch (e1) {
-    try { data = await fetchCatalog(API_URL); }         // cadangan: PHP + MySQL (XAMPP)
-    catch (e2) { throw e1; }
-  }
+  var data = await fetchCatalog(DATA_URL);              // file statis dari build.js (Netlify)
   PRODUCTS = data.map(function (p) {
     // Foto kecil (thumbnail): diambil dari kolom thumb1, thumb2, thumb3 di SQL (maksimal 3 per buku).
     // Kalau kosong, hanya cover depan yang tampil.
