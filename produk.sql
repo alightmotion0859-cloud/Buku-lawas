@@ -26,9 +26,29 @@
 -- ---------- Contoh 1: paling sederhana (urut dan id otomatis) ----------
 INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUES
 ('Teruslah Bodoh Jangan Pintar', 'Tere Liye', 'Politik', 70000,
- 'Tegakkan kebenaran, jangan diam melihat ketidakadilan.',
- 'img/teruslah.png',
- 1);
+ 'Novel tentang keberanian menegakkan kebenaran di tengah sistem yang tidak adil.',
+ 'img/teruslah.png', 1),
+('Cantik', 'Penulis', 'Novel', 50000,
+ 'Novel sastra dengan sampul bernuansa klasik, cocok untuk pembaca yang menyukai cerita berlapis.',
+ 'img/cantik.jpg', 1),
+('Jauh', 'Penulis', 'Novel', 50000,
+ 'Kisah yang tenang dan reflektif tentang jarak, rindu, dan perjalanan menemukan arti pulang.',
+ 'img/jauh.jpg', 1),
+('172 Days', 'Nadzira Shafa', 'Romansa', 50000,
+ 'Kisah cinta dan perjuangan sepasang suami istri yang menjalani hari-hari penuh makna.',
+ 'img/172.jpg', 1),
+('3726', 'Penulis', 'Petualangan', 50000,
+ 'Catatan perjalanan mendaki gunung, tentang tantangan, persahabatan, dan keindahan alam.',
+ 'img/3726.jpg', 1),
+('Hujan', 'Tere Liye', 'Novel', 60000,
+ 'Novel tentang persahabatan, kehilangan, dan harapan yang tumbuh di tengah dunia yang berubah.',
+ 'img/hujan.jpg', 1),
+('Negeri Para Bedebah', 'Tere Liye', 'Politik', 60000,
+ 'Cerita menegangkan tentang dunia keuangan, kekuasaan, dan perjuangan seorang konsultan mencari jalan keluar.',
+ 'img/negeri.jpg', 1),
+('Sendiri', 'Penulis', 'Novel', 50000,
+ 'Novel tentang menjalani hidup dan belajar berdamai dengan kesendirian.',
+ 'img/sendiri.jpg', 1);
 
 
 -- ---------- Contoh 2: beberapa buku sekaligus ----------
