@@ -16,7 +16,8 @@
 // Daftar buku TIDAK lagi ditulis di sini. Datanya diambil dari database MySQL
 // lewat api/produk.php, lalu diisi ke PRODUCTS oleh loadProducts().
 var PRODUCTS = [];
-const API_URL = 'api/produk.php';
+const DATA_URL = 'data/produk.json';   // dibuat otomatis dari produk.sql oleh build.js (Netlify)
+const API_URL = 'api/produk.php';     // cadangan untuk XAMPP lokal bila data/produk.json belum dibuat
 
 // Tampilkan deretan foto kecil di halaman detail? false = disembunyikan sementara (kodenya tetap ada).
 // Ubah jadi true kalau mau dimunculkan lagi.
@@ -24,11 +25,22 @@ const SHOW_THUMBS = false;
 // Jumlah foto kecil di halaman detail (termasuk cover depan). Foto lebihnya diabaikan.
 const MAX_THUMBS = 4;
 
-async function loadProducts() {
-  var res = await fetch(API_URL, { cache: 'no-store' });
-  if (!res.ok) throw new Error('Server membalas status ' + res.status);
+// Ambil daftar buku dari satu alamat; kembalikan array atau lempar kesalahan
+async function fetchCatalog(url) {
+  var res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Server membalas status ' + res.status + ' untuk ' + url);
   var data = await res.json();
-  if (!Array.isArray(data)) throw new Error('Format data dari server tidak sesuai.');
+  if (!Array.isArray(data)) throw new Error('Format data dari ' + url + ' tidak sesuai.');
+  return data;
+}
+
+async function loadProducts() {
+  var data;
+  try { data = await fetchCatalog(DATA_URL); }          // utama: file statis (Netlify)
+  catch (e1) {
+    try { data = await fetchCatalog(API_URL); }         // cadangan: PHP + MySQL (XAMPP)
+    catch (e2) { throw e1; }
+  }
   PRODUCTS = data.map(function (p) {
     // Foto kecil (thumbnail): diambil dari kolom thumb1, thumb2, thumb3 di SQL (maksimal 3 per buku).
     // Kalau kosong, hanya cover depan yang tampil.
@@ -1331,7 +1343,8 @@ function showLoadError(detail) {
   box.setAttribute('role', 'alert');
   box.style.cssText = 'max-width:640px;margin:48px auto;padding:20px 24px;border:1px solid #c9b8a4;border-radius:12px;background:#fff8ee;text-align:center;line-height:1.6';
   box.innerHTML = '<strong>Katalog gagal dimuat.</strong><br>' +
-    'Pastikan Apache dan MySQL di XAMPP sudah menyala, dan buka website lewat <b>http://localhost/bukulawas/</b>.' +
+    'Pastikan <b>data/produk.json</b> ada (dibuat otomatis oleh Netlify, atau jalankan <b>node build.js</b>). ' +
+    'Di XAMPP, pastikan Apache dan MySQL menyala dan buka lewat <b>http://localhost/bukulawas/</b>.' +
     '<br><small></small>';
   $('small', box).textContent = detail || '';
   (document.querySelector('main') || document.body).prepend(box);
