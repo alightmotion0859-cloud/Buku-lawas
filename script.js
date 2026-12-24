@@ -218,53 +218,17 @@ function cardHTML(p, i) {
 }
 
 // Layar loading: hilang setelah gambar utama halaman termuat (maksimal 1,8 detik)
-// Pindah halaman: cukup transisi geser+blur. Kalau halaman tujuan lambat (> 1,5 detik), tampilkan layar loading.
-var NAV_LOADING_MS = 1500;
-function initNavLoading() {
-  var timer = 0;
-  function clear() {
-    clearTimeout(timer);
-    var old = document.getElementById('pageLoader');
-    if (old && old.classList.contains('nav') && old.parentNode) old.parentNode.removeChild(old);
-  }
-  function arm() {
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      if (document.getElementById('pageLoader')) return;
-      var el = document.createElement('div');
-      el.id = 'pageLoader'; el.className = 'on nav';
-      el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Memuat halaman');
-      el.innerHTML = '<div class="ld-logo">B</div><div class="ld-name">BukuLawas</div><div class="ld-bar"></div>';
-      document.body.appendChild(el);
-    }, NAV_LOADING_MS);
-  }
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target && a.target !== '_self') return;
-    if (a.hasAttribute('download')) return;
-    var u; try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.origin !== location.origin) return;
-    if (u.pathname === location.pathname && u.search === location.search) return;
-    arm();
-  });
-  document.addEventListener('submit', function (e) { if (!e.defaultPrevented) arm(); });
-  window.addEventListener('pageshow', clear);
-}
-
-// Layar loading hanya untuk kunjungan pertama / buka langsung (bukan pindah halaman)
-var loaderInited = false;
 function initLoader() {
   var loader = $('#pageLoader');
-  if (!loaderInited) { loaderInited = true; initNavLoading(); }
   if (!loader) return;
+  // Pindah halaman di situs yang sama: transisi geser+blur sudah menggantikan layar loading
   try {
-    if (document.referrer && new URL(document.referrer).origin === location.origin) {
+    if (document.referrer && new URL(document.referrer).origin === location.origin &&
+        window.CSS && CSS.supports('selector(::view-transition)')) {
       if (loader.parentNode) loader.parentNode.removeChild(loader);
       return;
     }
   } catch (e) {}
-  loader.classList.add('on');
   var started = Date.now();
   var hidden = false;
 
@@ -1381,11 +1345,6 @@ function showLoadError(detail) {
 
 document.addEventListener('DOMContentLoaded', async function () {
   var page = document.body.dataset.page;
-  (function () {
-    var l = $('#pageLoader'), same = false;
-    try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-    if (l && !same) l.classList.add('on');
-  })();
   updateBadge(false);
   whenIdle(initBackdrop);   // latar bergerak dan partikel dimuat paling akhir
 

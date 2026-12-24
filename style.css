@@ -115,16 +115,12 @@ main { padding-bottom: 48px; }
 
 /* ---------- 4) Layar loading ---------- */
 #pageLoader {
-  position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; background: var(--bg);
   transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s linear 0.6s;
   /* cadangan: tetap hilang sendiri setelah 4 detik walau JavaScript gagal */
   animation: loaderAutoHide 0.3s ease 4s forwards;
 }
-#pageLoader.on { display: flex; }
-/* layar loading di halaman lama saat halaman tujuan lambat (> 1,5 detik) */
-#pageLoader.nav { animation: navLoaderIn 0.35s ease both; }
-@keyframes navLoaderIn { from { opacity: 0; } }
 #pageLoader.done { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
 #pageLoader .ld-logo {
   width: 48px; height: 48px; border-radius: 12px; background: var(--primary); color: #fff;
