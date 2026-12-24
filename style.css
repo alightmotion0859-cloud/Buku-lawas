@@ -115,12 +115,16 @@ main { padding-bottom: 48px; }
 
 /* ---------- 4) Layar loading ---------- */
 #pageLoader {
-  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; background: var(--bg);
   transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s linear 0.6s;
   /* cadangan: tetap hilang sendiri setelah 4 detik walau JavaScript gagal */
   animation: loaderAutoHide 0.3s ease 4s forwards;
 }
+#pageLoader.on { display: flex; }
+/* layar loading yang muncul di halaman lama kalau halaman tujuan lambat (> 1,5 detik) */
+#pageLoader.nav { animation: navLoaderIn 0.35s ease both; }
+@keyframes navLoaderIn { from { opacity: 0; } }
 #pageLoader.done { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
 #pageLoader .ld-logo {
   width: 48px; height: 48px; border-radius: 12px; background: var(--primary); color: #fff;
@@ -248,7 +252,6 @@ main { padding-bottom: 48px; }
 .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .card-link { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .card-img {
-  min-height: 160px;   /* tinggi minimum agar kartu tidak 'menciut' sebelum gambarnya termuat (lazy load) */
   display: flex; align-items: center; justify-content: center; margin-bottom: 10px; padding: 6px 14px;
   background: var(--panel-3); border: 2px solid rgba(241, 223, 216, 0.6); border-radius: 8px; overflow: hidden;
 }
@@ -735,3 +738,29 @@ body[data-page="produk"] .result-count,
 body[data-page="produk"] .result-count strong { color: #f3e3d4; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
 body[data-page="produk"] .empty,
 body[data-page="produk"] .empty h3 { color: #fff8f6; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+
+/* kertas yang jatuh pelan-pelan (dibuat oleh initKertas() di script.js) */
+.kertas-wrap { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.kertas {
+  position: absolute; top: 0; left: var(--x); width: var(--w); height: calc(var(--w) * 1.3);
+  opacity: var(--o); perspective: 420px; will-change: transform;
+  animation: kertasJatuh var(--d) linear var(--dl) infinite;
+}
+.kertas-in {
+  width: 100%; height: 100%; box-sizing: border-box; padding: 16% 13%; border-radius: 2px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(94, 64, 32, 0.3) 5px 6px) content-box,
+    linear-gradient(135deg, #fcf3dd, #e8d3a8) border-box;
+  box-shadow: 0 3px 10px rgba(30, 16, 6, 0.35);
+  filter: blur(var(--b));
+  animation: kertasAyun var(--r) ease-in-out infinite alternate;
+}
+@keyframes kertasJatuh {
+  from { transform: translate3d(0, -14vh, 0); }
+  to   { transform: translate3d(var(--dx), 116vh, 0); }
+}
+@keyframes kertasAyun {
+  from { transform: translateX(-22px) rotateZ(-26deg) rotateX(24deg) rotateY(-32deg); }
+  to   { transform: translateX(22px)  rotateZ(26deg)  rotateX(-42deg) rotateY(38deg); }
+}
+@media (prefers-reduced-motion: reduce) { .kertas-wrap { display: none; } }
