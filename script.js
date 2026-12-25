@@ -804,24 +804,22 @@ function initCart() {
   }
   function validate() {
     var nama = $('#fNama').value.trim();
-    var hp = $('#fHp').value.replace(/[\s-]/g, '');
     var alamat = $('#fAlamat').value.trim();
     var ok = true;
 
     var errNama = nama.length < 3 ? 'Nama minimal 3 huruf.' : '';
-    var errHp = /^(\+62|62|0)8\d{8,12}$/.test(hp) ? '' : 'Masukkan nomor HP yang benar, contoh 081234567890.';
     var errAlamat = alamat.length < 10 ? 'Alamat minimal 10 karakter (jalan, kecamatan, kota, kode pos).' : '';
     var errZona = SHIPPING_ZONES[zoneSel.value] ? '' : 'Pilih wilayah tujuan pengiriman.';
 
-    setError('fNama', errNama); setError('fHp', errHp); setError('fAlamat', errAlamat); setError('zoneSelect', errZona);
-    if (errNama || errHp || errAlamat || errZona) {
+    setError('fNama', errNama); setError('fAlamat', errAlamat); setError('zoneSelect', errZona);
+    if (errNama || errAlamat || errZona) {
       ok = false;
       var firstBad = $('.field.invalid input, .field.invalid select, .field.invalid textarea', form);
       if (firstBad) firstBad.focus();
     }
     return ok;
   }
-  ['fNama', 'fHp', 'fAlamat'].forEach(function (id) {
+  ['fNama', 'fAlamat'].forEach(function (id) {
     $('#' + id).addEventListener('input', function () { setError(id, ''); });
   });
 
@@ -839,7 +837,6 @@ function initCart() {
       '\nTotal: ' + rupiah(order.total) +
       '\n\nData pemesan:' +
       '\nNama: ' + order.nama +
-      '\nNo. WhatsApp: ' + order.hp +
       '\nAlamat: ' + order.alamat +
       (order.catatan ? '\nCatatan: ' + order.catatan : '') +
       '\n\nMohon info ketersediaan dan cara pembayarannya. Terima kasih.';
@@ -863,7 +860,6 @@ function initCart() {
       '</div>' +
       '<div class="recipient">' +
         '<p><b>Nama</b>' + esc(order.nama) + '</p>' +
-        '<p><b>No. WhatsApp</b>' + esc(order.hp) + '</p>' +
         '<p><b>Alamat</b>' + esc(order.alamat) + '</p>' +
         (order.catatan ? '<p><b>Catatan</b>' + esc(order.catatan) + '</p>' : '') +
       '</div>';
@@ -895,7 +891,6 @@ function initCart() {
       items: t.items.map(function (i) { return { id: i.id, qty: i.qty }; }),
       count: t.count, subtotal: t.subtotal, ship: t.ship, total: t.total,
       nama: $('#fNama').value.trim(),
-      hp: $('#fHp').value.trim(),
       alamat: $('#fAlamat').value.trim(),
       catatan: $('#fCatatan').value.trim()
     };
