@@ -48,7 +48,10 @@ INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUE
  'img/negeri.jpg', 1),
 ('Sendiri', 'Penulis', 'Novel', 50000,
  'Novel tentang menjalani hidup dan belajar berdamai dengan kesendirian.',
- 'img/sendiri.jpg', 1);
+ 'img/sendiri.jpg', 1),
+('vbi_djenggotten', 'vbi_djenggotten', 'Komik', 50000,
+ 'Komik hadis Bukhari-Muslim bertema menjaga sikap dan meraih kebaikan, dengan gambar yang jenaka.',
+ 'img/vbi-djenggotten.png', 1);
 
 
 -- ---------- Contoh 2: beberapa buku sekaligus ----------
