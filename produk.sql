@@ -54,7 +54,10 @@ INSERT INTO produk (title, author, category, price, synopsis, image, stok) VALUE
  'img/vbi-djenggotten.png', 1),
 ('The Great Salafusshalih 1: Umar bin Abdul Aziz', 'vbi_djenggotten', 'Komik', 50000,
  'Komik kisah teladan Umar bin Abdul Aziz (bagian satu), tabi\'in yang menolak kemewahan kerajaan demi kesejahteraan rakyat. 150 halaman, isi hitam putih, soft cover.',
- 'img/salafusshalih-umar.png', 1);
+ 'img/salafusshalih-umar.png', 1),
+('Super Trick UTBK SNBT 2026', 'Tim Masterprima', 'UTBK', 50000,
+ 'Buku persiapan UTBK SNBT 2026: bedah materi dan kisi-kisi terbaru, soal pemantapan dan simulasi UTBK beserta pembahasan, penilaian IRT, serta soal prediksi.',
+ 'img/super-trick-utbk.jpg', 1);
 
 
 -- ---------- Contoh 2: beberapa buku sekaligus ----------
