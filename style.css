@@ -88,10 +88,7 @@ main { padding-bottom: 48px; }
   flex-wrap: wrap; gap: 4px 16px; min-height: 64px;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-logo {
-  width: 36px; height: 36px; border-radius: 9px; background: var(--primary); color: #fff;
-  display: grid; place-items: center; font: 700 20px/1 var(--font-head);
-}
+.brand-logo { width: 36px; height: 40px; }
 .brand-text strong { display: block; font: 700 20px/1 var(--font-head); color: var(--primary); letter-spacing: -0.01em; }
 .brand-text span {
   display: block; margin-top: 3px; font-size: 10px; font-weight: 500;
@@ -122,10 +119,7 @@ main { padding-bottom: 48px; }
   animation: loaderAutoHide 0.3s ease 4s forwards;
 }
 #pageLoader.done { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
-#pageLoader .ld-logo {
-  width: 48px; height: 48px; border-radius: 12px; background: var(--primary); color: #fff;
-  display: grid; place-items: center; font: 700 26px/1 var(--font-head);
-}
+#pageLoader .ld-logo { width: 56px; height: 62px; }
 #pageLoader .ld-name { font: 700 22px/1 var(--font-head); color: var(--primary); }
 #pageLoader .ld-bar { width: 132px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
 #pageLoader .ld-bar::after {
