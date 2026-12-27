@@ -209,6 +209,7 @@ function cardHTML(p, i) {
     '<article class="card">' +
       '<a class="card-link" href="detail.html?id=' + p.id + '" aria-label="Lihat detail ' + esc(p.title) + '">' +
         '<div class="card-img"><img src="' + p.image + '" alt="' + esc(p.title) + '" decoding="async"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + '></div>' +
+        (p.kondisi ? '<span class="card-kondisi">Kondisi ' + esc(p.kondisi) + '</span>' : '') +
         '<p class="card-author">' + esc(p.author) + '</p>' +
         '<h3 class="card-title">' + esc(p.title) + '</h3>' +
         '<div class="card-price"><strong>' + rupiah(p.price) + '</strong></div>' +
@@ -243,7 +244,7 @@ function initLoader() {
   }
 
   var vh = window.innerHeight;
-  var pending = $$('.card-img img, .gallery-main img, .hero-covers img, .cart-thumb img').filter(function (img) {
+  var pending = $$('.card-img img, .gallery-main img, .hero-shelf img, .cart-thumb img').filter(function (img) {
     if (img.complete) return false;
     var r = img.getBoundingClientRect();
     return r.top < vh && r.bottom > 0;          // gambar di bawah layar tidak ditunggu
@@ -276,14 +277,12 @@ function initHome() {
   // Hiasan sampul buku di hero
   var covers = $('#heroCovers');
   if (covers) {
-    covers.innerHTML = ['laskar', 'ronggeng', 'maxhavelaar'].map(getProduct).filter(Boolean).map(function (p) {
-      return '<img src="' + p.image + '" alt="" decoding="async">';
+    covers.innerHTML = PRODUCTS.slice(-3).reverse().map(function (p) {
+      return '<a class="shelf-book" href="detail.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" decoding="async">' +
+        '<span class="price-tag">' + rupiah(p.price) + '</span></a>';
     }).join('');
   }
-
-  // Angka ringkas
-  $('#statJudul').textContent = PRODUCTS.length;
-  $('#statKategori').textContent = getCategories().length;
 
   // Kategori (klik membuka halaman produk yang sudah terfilter)
   $('#kategoriGrid').innerHTML = getCategories().map(function (c) {
@@ -426,7 +425,7 @@ function initShowcase() {
   var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
   var W = 0, H = 0, parts = [];
   var cs = getComputedStyle(document.documentElement);
-  var colors = ['--gold', '--primary-2', '--primary'].map(function (v) { return cs.getPropertyValue(v).trim() || '#8c3e26'; });
+  var colors = ['--gold', '--primary-2', '--primary'].map(function (v) { return cs.getPropertyValue(v).trim() || '#5c3c29'; });
 
   function newPart(anywhere) {
     return {
@@ -677,6 +676,7 @@ function initDetail() {
   $('#dSynopsis').textContent = p.synopsis;
   $('#dKategori2').textContent = p.category;
   $('#dBerat').textContent = '± ' + BOOK_WEIGHT_G + ' gram';
+  $('#dKondisi').textContent = p.kondisi || 'Tanyakan lewat WhatsApp';
 
   // Galeri: klik gambar kecil untuk mengganti gambar utama
   var main = $('#mainImg');
@@ -959,7 +959,7 @@ function initBackdrop() {
   if (!ctx) return;
 
   var cs = getComputedStyle(document.documentElement);
-  var colors = ['--gold', '--primary-2', '--primary'].map(function (v) { return cs.getPropertyValue(v).trim() || '#8c3e26'; });
+  var colors = ['--gold', '--primary-2', '--primary'].map(function (v) { return cs.getPropertyValue(v).trim() || '#5c3c29'; });
   var W = 0, H = 0, parts = [];
   var lastScroll = window.pageYOffset || 0, scrollDy = 0;
   var raf = 0, last = 0;

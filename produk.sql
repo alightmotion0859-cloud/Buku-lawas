@@ -19,7 +19,10 @@
 --   * Setiap INSERT diakhiri tanda titik koma ;
 --
 -- Kolom yang tersedia:
---   urut, id, title, author, category, price, synopsis, image, thumb1, thumb2, thumb3, stok
+--   urut, id, title, author, category, price, synopsis, image, thumb1, thumb2, thumb3, stok, kondisi
+--
+-- kondisi (opsional): tambahkan kondisi di daftar kolom, lalu isi mis. 'A' atau 'B'.
+-- Hanya isi sesuai hasil pemeriksaan bukunya.
 -- =====================================================================
 
 

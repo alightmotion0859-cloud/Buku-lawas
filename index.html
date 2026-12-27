@@ -6,11 +6,11 @@
   <meta name="referrer" content="no-referrer">
   <title>BukuLawas - Beranda</title>
   <meta name="description" content="Toko buku bekas dan arsip klasik pilihan. Audit fisik manual, kondisi dilaporkan jujur, dikirim dari Sidoarjo.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236e2812'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23704b35'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"></noscript>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -42,29 +42,17 @@
   <main>
     <div class="container">
 
-      <!-- Hero -->
+      <!-- Hero: rak buku berisi koleksi terbaru -->
       <section class="hero">
         <div class="hero-inner">
-          <span class="eyebrow">Koleksi terkurasi &amp; autentik</span>
-          <h1>Buku bekas pilihan, cerita yang tak lekang oleh waktu.</h1>
-          <p class="lead">Setiap buku di BukuLawas melewati audit fisik manual. Kondisi dilaporkan apa adanya, dari foxing alami sampai jilid yang masih kuat, supaya Anda membeli tanpa ragu.</p>
+          <h1>Buku bekas yang masih punya cerita.</h1>
+          <p class="lead">Diperiksa satu per satu, dikirim dari Sidoarjo ke seluruh Pulau Jawa. Stok umumnya hanya 1 eksemplar.</p>
           <form class="hero-search" action="produk.html" method="get" role="search">
             <input class="input" type="search" name="q" placeholder="Cari judul atau penulis..." aria-label="Cari buku">
             <button class="btn btn-primary" type="submit">Cari</button>
           </form>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="produk.html">Lihat Semua Produk</a>
-            <a class="btn btn-outline" href="https://wa.me/6285974371733" target="_blank" rel="noopener">Tanya via WhatsApp</a>
-          </div>
         </div>
-        <div class="hero-covers" id="heroCovers" aria-hidden="true"></div>
-      </section>
-
-      <!-- Angka ringkas -->
-      <section class="stats" aria-label="Ringkasan toko">
-        <div class="stat"><strong id="statJudul">6</strong><span>Judul siap koleksi</span></div>
-        <div class="stat"><strong>100%</strong><span>Audit fisik manual</span></div>
-        <div class="stat"><strong id="statKategori">3</strong><span>Kategori buku</span></div>
+        <div class="hero-shelf" id="heroCovers"></div>
       </section>
 
       <!-- Etalase animasi -->
@@ -178,17 +166,6 @@
             <div class="step-no">3</div>
             <div><h3>Checkout via WhatsApp</h3><p>Periksa ringkasan pesanan, kirim ke WhatsApp kami, lalu kami konfirmasi stok, pembayaran, dan pengiriman.</p></div>
           </div>
-        </div>
-      </section>
-
-      <!-- Ajakan akhir -->
-      <section class="section">
-        <div class="cta">
-          <div>
-            <h2>Temukan buku incaran Anda.</h2>
-            <p>Stok kebanyakan hanya 1 eksemplar per judul, jadi jangan sampai keduluan.</p>
-          </div>
-          <a class="btn" href="produk.html">Buka Produk</a>
         </div>
       </section>
 

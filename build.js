@@ -195,7 +195,8 @@ function toBooks(rows) {
       synopsis: String(r.synopsis == null ? '' : r.synopsis),
       image: String(r.image == null ? '' : r.image).trim(),
       thumbs: [r.thumb1, r.thumb2, r.thumb3].map((u) => String(u == null ? '' : u).trim()).filter(Boolean),
-      stok: stok
+      stok: stok,
+      kondisi: String(r.kondisi == null ? '' : r.kondisi).trim()
     });
   });
   books.sort((a, b) => a.urut - b.urut);
@@ -208,7 +209,7 @@ const sql = fs.readFileSync(SQL_FILE, 'utf8').replace(/^\uFEFF/, '');
 const all = toBooks(parseInserts(tokenize(sql)));
 const shown = all.filter((b) => b.stok > 0).map((b) => ({
   id: b.id, title: b.title, author: b.author, category: b.category, price: b.price,
-  synopsis: b.synopsis, image: b.image, thumbs: b.thumbs, stok: b.stok
+  synopsis: b.synopsis, image: b.image, thumbs: b.thumbs, stok: b.stok, kondisi: b.kondisi
 }));
 if (!shown.length) fail('Tidak ada buku dengan stok > 0 di produk.sql, katalog akan kosong. Deploy dibatalkan.');
 shown.forEach((b) => { if (!b.image) console.warn('[build] Peringatan: "' + b.title + '" belum punya gambar (kolom image).'); });
