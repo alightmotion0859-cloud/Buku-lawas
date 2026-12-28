@@ -412,8 +412,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary)
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .hero h1 { font-size: 52px; }
   .section-head h2, .page-title { font-size: 32px; }
-  .cat-grid, .info-grid, .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .info-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid, .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .store-info { grid-template-columns: repeat(3, 1fr); }
   .store-info div { border-bottom: 0; border-right: 1px solid var(--line); }
   .store-info div:last-child { border-right: 0; }
